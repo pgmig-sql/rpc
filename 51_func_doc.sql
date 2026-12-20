@@ -37,6 +37,7 @@ $_$
   SELECT f.arg, type, required, def_val, d.anno
    FROM q_def q, pg_func_args(q.n, q.p) f
    LEFT OUTER JOIN func_arg_anno d ON (d.code = f.arg AND d.func_code = $1 AND d.is_in)
+  ORDER BY f.id
 $_$;
 
 SELECT add('func_args', 'Описание аргументов процедуры'
@@ -64,8 +65,9 @@ $_$
     SELECT nspname, proname FROM func_anno where code = $1
   )
   SELECT f.arg, f.type, COALESCE(d.anno, f.comment)
-   FROM q_def q, pg_func_result(q.n, q.p) f
+   FROM q_def q, pg_func_result(q.n, q.p) WITH ORDINALITY f
    LEFT OUTER JOIN func_arg_anno d ON (d.code = f.arg AND d.func_code = $1 AND NOT d.is_in)
+  ORDER BY f.ordinality
 $_$;
 
 SELECT add('func_result', 'Описание результата процедуры'

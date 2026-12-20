@@ -7,7 +7,7 @@ CREATE OR REPLACE FUNCTION error_object(
 $_$
   SELECT json_build_object(
     'code',    a_code
-  , 'message', template(a_message, a_vars)
+  , 'message', rpc.template(a_message, a_vars)
   , 'data',    a_vars
   );
 $_$;
